@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# model weights and exports are downloaded on first use
+*.pt
+*_openvino_model/
+
+# run outputs
+scandy_online_output/
+*.npz
+*.mp4
+
+# example notebook run outputs
+examples/data/
+examples/output/
+examples/results/
