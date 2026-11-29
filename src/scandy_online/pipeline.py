@@ -58,9 +58,9 @@ class Perception:
     """
 
     def __init__(self, model_path, size, parallel=True, ov_threads=6, sal_work_width=480,
-                 sal_flow_width=320, tracker="tracktrack.yaml"):
+                 sal_flow_width=320, tracker="tracktrack.yaml", device="cpu"):
         self.size = size
-        self.segmenter = OnlineSegmenter(model_path, size, ov_threads=ov_threads, tracker=tracker)
+        self.segmenter = OnlineSegmenter(model_path, size, ov_threads=ov_threads, tracker=tracker, device=device)
         self.saliency = OnlineSaliency(size, flow_width=sal_flow_width, work_width=sal_work_width)
         self.last_idx = -1
         self._pool = ThreadPoolExecutor(max_workers=1) if parallel else None

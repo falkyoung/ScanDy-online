@@ -3,7 +3,7 @@
 __version__ = "0.1.0"
 
 from .capture import LatestFrameGrabber, SequentialReader
-from .models import default_model
+from .models import default_model, default_weights
 from .perf import PerfLog, now
 from .pipeline import PIPELINES, MultiprocessPipeline, Percept, Perception, SequentialPipeline, ThreadedPipeline
 from .registry import ObjectRegistry
@@ -15,6 +15,6 @@ from .viz import draw_gaze, draw_saliency, draw_segmentation
 __all__ = [
     "__version__", "StreamingObjectModel", "PARAMS_OLL", "ObjectRegistry", "OnlineSegmenter", "OnlineSaliency",
     "Perception", "Percept", "PIPELINES", "SequentialPipeline", "ThreadedPipeline", "MultiprocessPipeline",
-    "SequentialReader", "LatestFrameGrabber", "default_model", "PerfLog", "now",
+    "SequentialReader", "LatestFrameGrabber", "default_model", "default_weights", "PerfLog", "now",
     "draw_gaze", "draw_saliency", "draw_segmentation",
 ]

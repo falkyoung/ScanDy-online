@@ -35,6 +35,8 @@ pytest
 
 On first use, the YOLO segmentation model (`yolo26n-seg`) is downloaded and exported to OpenVINO once, into `~/.cache/scandy_online` (override with `$SCANDY_ONLINE_CACHE`).
 
+**CPU or GPU.** By default everything runs on the CPU (YOLO via OpenVINO). With `--device gpu` (or `cuda:N`), YOLO runs via PyTorch on an NVIDIA GPU; this needs a CUDA build of PyTorch. Saliency and the ScanDy model always run on the CPU.
+
 ## Quickstart
 
 ### Command line
@@ -51,6 +53,7 @@ scandy-online video.mp4 --mode stream             # process every frame (identic
 |---|---|---|
 | `--mode realtime \| stream` | `realtime` | realtime: always the newest frame, dropped frames count as elapsed time · stream: every frame |
 | `--seed` | none | random seed of the gaze model |
+| `--device` | `cpu` | `cpu`: YOLO via OpenVINO · `gpu` / `cuda:N`: YOLO via PyTorch on an NVIDIA GPU |
 | `--size WxH`, `--px-to-dva` | `960x540`, `0.06` | working size and viewing geometry (degrees of visual angle per pixel) |
 | `--pipeline` | `threading` | `sequential`, `threading` or `multiprocessing` (see below) |
 | `--parallel-perception` | on | run YOLO and saliency at the same time |
@@ -63,11 +66,10 @@ scandy-online video.mp4 --mode stream             # process every frame (identic
 | `--measure PATH` | none | per-frame timestamps of every pipeline stage (`.csv` + `.json`) |
 | `--record PATH` | none | gaze, masks and saliency per frame (`.npz`) for `scandy_online.render` |
 
-A recorded run can be rendered afterwards, as the input video with the simulated scanpath or as three synchronized versions (gaze | + segmentation | + saliency):
+A recorded run can be rendered as three synchronized versions (gaze | + segmentation | + saliency):
 
 ```python
-from scandy_online.render import render_side_by_side, render_video
-render_video("video.mp4", "run.npz", "results/scanpath.mp4")
+from scandy_online.render import render_side_by_side
 render_side_by_side("video.mp4", "run.npz", "side_by_side.mp4")
 ```
 

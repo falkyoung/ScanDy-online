@@ -16,6 +16,7 @@ import numpy as np
 
 from . import __version__
 from .models import DEFAULT_MODEL, default_model
+from .segmentation import resolve_device
 from .perf import PerfLog, now
 from .pipeline import PIPELINES
 from .stream_model import PARAMS_OLL, StreamingObjectModel
@@ -43,8 +44,11 @@ def build_parser():
                    help="degrees of visual angle per pixel at the working size (default 0.06)")
 
     g = ap.add_argument_group("perception")
+    g.add_argument("--device", default="cpu",
+                   help="cpu (OpenVINO, default) or gpu / cuda:N (PyTorch on an NVIDIA GPU) for YOLO; "
+                        "saliency and ScanDy always run on the CPU")
     g.add_argument("--model", default=None,
-                   help=f"OpenVINO model folder; default: {DEFAULT_MODEL}, downloaded and exported on first use")
+                   help=f"OpenVINO folder (cpu) or .pt weights (gpu); default: {DEFAULT_MODEL}, prepared on first use")
     g.add_argument("--tracker", default="tracktrack.yaml", help="Ultralytics tracker config (default tracktrack.yaml)")
     g.add_argument("--sal-work-width", type=int, default=480, help="saliency working width (0 = full)")
     g.add_argument("--sal-flow-width", type=int, default=320, help="optical flow width")
@@ -75,13 +79,14 @@ def build_parser():
 def run(a):
     source = int(a.source) if str(a.source).isdigit() else Path(a.source)
     size = a.size
-    model_path = Path(a.model) if a.model else default_model()
+    resolve_device(a.device)  # fail early if a GPU is requested but not available
+    model_path = Path(a.model) if a.model else default_model(device=a.device)
     name = f"{source.stem if isinstance(source, Path) else f'cam{source}'}_{a.mode}"
 
     pipeline = PIPELINES[a.pipeline](
         source, a.mode, model_path, size, prescale=a.prescale, parallel=a.parallel_perception,
         ov_threads=a.ov_threads or None, sal_work_width=a.sal_work_width or None,
-        sal_flow_width=a.sal_flow_width, tracker=a.tracker)
+        sal_flow_width=a.sal_flow_width, tracker=a.tracker, device=a.device)
     fps = pipeline.fps
     model = StreamingObjectModel(size[0], size[1], fps=fps, px_to_dva=a.px_to_dva, params=PARAMS_OLL,
                                  fast_gaussian=a.fast_gaussian)
@@ -140,7 +145,7 @@ def run(a):
             log.save(a.measure, {
                 "version": __version__, "source": str(source), "mode": a.mode, "src_fps": fps,
                 "n_captured": pipeline.n_captured, "size": list(size), "seed": a.seed,
-                "pipeline": a.pipeline, "parallel_perception": a.parallel_perception,
+                "device": a.device, "pipeline": a.pipeline, "parallel_perception": a.parallel_perception,
                 "fast_gaussian": a.fast_gaussian, "prescale": a.prescale,
                 "saliency": {"work_width": a.sal_work_width, "flow_width": a.sal_flow_width},
                 "model": str(model_path), **pipeline.info, "show": a.show,

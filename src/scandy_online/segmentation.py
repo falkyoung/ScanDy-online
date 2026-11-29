@@ -5,6 +5,25 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+
+def resolve_device(device):
+    """``"cpu"`` stays; ``"gpu"`` means the first CUDA GPU (``"cuda:0"``); ``"cuda:1"`` etc. are passed on.
+
+    Raises a clear error if a GPU is requested but PyTorch cannot see a CUDA device.
+    """
+    device = str(device).lower()
+    if device == "cpu":
+        return "cpu"
+    if device == "gpu":
+        device = "cuda:0"
+    import torch
+
+    if not torch.cuda.is_available():
+        raise RuntimeError(f"GPU mode ({device}) needs an NVIDIA GPU and a CUDA build of PyTorch, but "
+                           "torch.cuda.is_available() is False. Use device='cpu' (OpenVINO) instead.")
+    return device
+
+
 #: COCO classes used as objects, as in the ScanDy paper: people, vehicles, animals.
 COCO_OBJECT_CLASSES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
 
@@ -12,9 +31,11 @@ COCO_OBJECT_CLASSES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21
 class OnlineSegmenter:
     """YOLO segmentation + tracking -> label map (H x W, uint8) with IDs that stay stable over frames.
 
-    :param model_path: OpenVINO model folder (see :func:`scandy_online.models.default_model`)
+    :param model_path: OpenVINO model folder for CPU mode, PyTorch weights (``.pt``) for GPU mode
+        (see :func:`scandy_online.models.default_model`)
     :param size: output size (w, h) of the label map
-    :param ov_threads: number of OpenVINO inference threads (``None`` = OpenVINO default)
+    :param device: ``"cpu"`` (OpenVINO) or ``"gpu"`` / ``"cuda:N"`` (PyTorch on an NVIDIA GPU)
+    :param ov_threads: number of OpenVINO inference threads (``None`` = OpenVINO default; CPU mode only)
     :param tracker: Ultralytics tracker config (default ``tracktrack.yaml``; e.g. ``botsort.yaml``,
         ``bytetrack.yaml`` or a path to a custom yaml)
     """
@@ -23,11 +44,13 @@ class OnlineSegmenter:
                  ov_threads=None, tracker="tracktrack.yaml"):
         from ultralytics import YOLO
 
+        self.device = resolve_device(device)
         self.model_path = Path(model_path)
+        if self.device != "cpu" and self.model_path.suffix != ".pt":
+            raise ValueError(f"GPU mode needs PyTorch weights (.pt), got {self.model_path}")
         self.model = YOLO(str(model_path), task="segment")
         self.size = size
         self.conf = conf
-        self.device = device
         self.classes = list(classes)
         self.ov_threads = ov_threads
         self.tracker = str(tracker)
@@ -37,7 +60,8 @@ class OnlineSegmenter:
         h, w = frame.shape[:2]
         r = self.model.track(frame, persist=True, tracker=self.tracker, conf=self.conf,
                              device=self.device, classes=self.classes, verbose=False)[0]
-        if self.ov_threads and not getattr(self, "_ov_applied", False):
+        # thread limit only for the OpenVINO export (CPU mode), not for PyTorch weights
+        if self.ov_threads and self.model_path.suffix != ".pt" and not getattr(self, "_ov_applied", False):
             self._limit_ov_threads()
         label = np.zeros((h, w), dtype=np.uint8)
         if r.masks is not None and r.boxes.id is not None:
