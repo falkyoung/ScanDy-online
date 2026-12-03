@@ -35,7 +35,7 @@ pytest
 
 On first use, the YOLO segmentation model (`yolo26n-seg`) is downloaded and exported to OpenVINO once, into `~/.cache/scandy_online` (override with `$SCANDY_ONLINE_CACHE`).
 
-**CPU or GPU.** By default everything runs on the CPU (YOLO via OpenVINO). With `--device gpu` (or `cuda:N`), YOLO runs via PyTorch on an NVIDIA GPU; this needs a CUDA build of PyTorch. Saliency and the ScanDy model always run on the CPU.
+**CPU or GPU.** By default everything runs on the CPU (YOLO via OpenVINO). With `--device gpu` (or `cuda:N`), YOLO runs via PyTorch on an NVIDIA GPU; this needs a CUDA build of PyTorch. Saliency and the ScanDy model always run on the CPU, so a fast CPU still matters with a GPU (see [Hardware](#hardware)).
 
 ## Quickstart
 
@@ -90,7 +90,7 @@ finally:
 result = model.finish()                             # scanpath, saccade frames, foveation table
 ```
 
-A complete walkthrough is in [`examples/getting_started.ipynb`](examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [3] (downloaded from the original source on first use, not redistributed here), renders the three versions, and plots the scanpath and the latency per stage.
+A complete walkthrough is in [`examples/getting_started.ipynb`](https://github.com/falkyoung/ScanDy-online/blob/main/examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [3] (downloaded from the original source on first use, not redistributed here), renders the three versions, and plots the scanpath and the latency per stage.
 
 ## How it works
 
@@ -147,19 +147,31 @@ Each module was measured on its own on the VidCom video *field03* (960×540, 30 
 
 Tried and not adopted: INT8 quantization of YOLO (the default model already runs in BF16 on CPUs with `avx512_bf16`; INT8 saved ~2.5 ms but shifted the simulated gaze behavior); other trackers (BoT-SORT [[10](#ref-10)], ByteTrack [[9](#ref-9)] and OC-SORT [[11](#ref-11)] create 8–11 IDs on *field03* where TrackTrack [[8](#ref-8)] keeps the 3 real objects).
 
+### Hardware
+
+*field03*, real-time mode, steady state (warm-up excluded), mean of three runs per setup.
+
+| Setup | YOLO + tracking | Processed frames | Latency median / p95 |
+|---|---|---|---|
+| Laptop CPU: AMD Ryzen 7 8845HS (OpenVINO, BF16) | 28 ms | 28.6 FPS | 49 / 82 ms |
+| Server CPU: 2× AMD EPYC 7662 (OpenVINO, FP32, no AVX-512) | 45 ms | 20.8 FPS | 90 / 107 ms |
+| Server GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q (PyTorch, CUDA) | 22 ms | **30.1 FPS** (source: 30) | **45 / 63 ms** |
+
+With the GPU, every frame of a 30 FPS source is processed. The GPU itself stays at ~3 % utilization, YOLO26n is a very small network; the remaining time is spent on the CPU (tracker, YOLO pre-/post-processing, saliency, ScanDy). The server's many but slower cores are therefore slower than the laptop on CPU alone (ScanDy model step 11 ms vs. 5 ms). Simulated gaze behavior does not differ measurably between CPU and GPU (number, duration and amplitude of foveations over three seeds).
+
 ## Limitations and outlook
 
 - **Parameters.** The default parameters (O_ll) were fitted by Roth et al. [[1](#ref-1)] on the original VidCom inputs (detectron2 masks [this repo uses YOLO], dynamic proto-object saliency [[12](#ref-12)]). Refitting them on online inputs would likely bring the behavior closer to A and to human data.
 - **Object memory.** The tracker forgets objects after ~1 s out of view; a returning object counts as new, so inhibition of return is lost. Trackers with appearance re-identification or memory-based trackers such as SAMURAI [[13](#ref-13)] (GPU) are candidates.
-- **Hardware.** Measured on one laptop CPU; numbers vary with load and hardware. YOLO dominates the latency.
+- **Hardware.** Measured on one laptop and one server; numbers vary with load and hardware. On CPU, YOLO dominates the latency; with a GPU, the CPU-side stages (tracker, saliency, ScanDy) do. GPU start-up (CUDA initialization) takes a few seconds before the first frame.
 
 ## License
 
-ScanDy-online is licensed under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)), because it depends on Ultralytics YOLO (AGPL-3.0). It builds on ScanDy (MIT) by Nicolas Roth; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). YOLO weights are downloaded on first use and not redistributed.
+ScanDy-online is licensed under the **GNU Affero General Public License v3.0** ([LICENSE](https://github.com/falkyoung/ScanDy-online/blob/main/LICENSE)), because it depends on Ultralytics YOLO (AGPL-3.0). It builds on ScanDy (MIT) by Nicolas Roth; see [THIRD_PARTY_NOTICES.md](https://github.com/falkyoung/ScanDy-online/blob/main/THIRD_PARTY_NOTICES.md). YOLO weights are downloaded on first use and not redistributed.
 
 ## How to cite
 
-Please cite the original ScanDy paper [[1](#ref-1)]; if you use ScanDy-online, please also cite this software (see [CITATION.cff](CITATION.cff)).
+Please cite the original ScanDy paper [[1](#ref-1)]; if you use ScanDy-online, please also cite this software (see [CITATION.cff](https://github.com/falkyoung/ScanDy-online/blob/main/CITATION.cff)).
 
 ```bibtex
 @article{roth2023objects,
