@@ -90,7 +90,7 @@ finally:
 result = model.finish()                             # scanpath, saccade frames, foveation table
 ```
 
-A complete walkthrough is in [`examples/getting_started.ipynb`](https://github.com/falkyoung/ScanDy-online/blob/main/examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [3] (downloaded from the original source on first use, not redistributed here), renders the three versions, and plots the scanpath and the latency per stage.
+A complete walkthrough is in [`examples/getting_started.ipynb`](https://github.com/falkyoung/ScanDy-online/blob/main/examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [[3](#ref-3)] (downloaded from the original source on first use), renders the three versions, and plots the scanpath and the latency per stage.
 
 ## How it works
 
@@ -169,6 +169,8 @@ With the GPU, every frame of a 30 FPS source is processed. The GPU itself stays 
 
 ScanDy-online is licensed under the **GNU Affero General Public License v3.0** ([LICENSE](https://github.com/falkyoung/ScanDy-online/blob/main/LICENSE)), because it depends on Ultralytics YOLO (AGPL-3.0). It builds on ScanDy (MIT) by Nicolas Roth; see [THIRD_PARTY_NOTICES.md](https://github.com/falkyoung/ScanDy-online/blob/main/THIRD_PARTY_NOTICES.md). YOLO weights are downloaded on first use and not redistributed.
 
+The banner and the outputs in the example notebook show the video *field03* from the VidCom dataset [[3](#ref-3)], also available at https://osf.io/83xuc/overview. This footage is not covered by the license of this repository.
+
 ## How to cite
 
 Please cite the original ScanDy paper [[1](#ref-1)]; if you use ScanDy-online, please also cite this software (see [CITATION.cff](https://github.com/falkyoung/ScanDy-online/blob/main/CITATION.cff)).
@@ -203,25 +205,25 @@ Please cite the original ScanDy paper [[1](#ref-1)]; if you use ScanDy-online, p
 
 **Data**
 
-3. <a id="ref-3"></a>Li, Z., Qin, S., & Itti, L. (2011). Visual attention guided bit allocation in video compression. *Image and Vision Computing*, 29(1), 1–14. — VidCom videos and eye-tracking data (http://ilab.usc.edu/vagba/dataset/VidCom/), used for the evaluation; ScanDy's prepared version: https://doi.org/10.17605/OSF.IO/83XUC
+3. <a id="ref-3"></a>Li, Z., Qin, S., & Itti, L. (2011). Visual attention guided bit allocation in video compression. *Image and Vision Computing*, 29(1), 1–14. https://doi.org/10.1016/j.imavis.2010.07.001 — VidCom videos and eye-tracking data (http://ilab.usc.edu/vagba/dataset/VidCom/), used for the evaluation; videos and derived data prepared for ScanDy by N. Roth: https://osf.io/83xuc/overview (https://doi.org/10.17605/OSF.IO/83XUC)
 
 **Online saliency**
 
-4. <a id="ref-4"></a>Hou, X., & Zhang, L. (2007). Saliency detection: A spectral residual approach. *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*. https://doi.org/10.1109/CVPR.2007.383267
+4. <a id="ref-4"></a>Hou, X., & Zhang, L. (2007). Saliency detection: A spectral residual approach. *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, 1–8. https://doi.org/10.1109/CVPR.2007.383267
 5. <a id="ref-5"></a>Farnebäck, G. (2003). Two-frame motion estimation based on polynomial expansion. *Image Analysis (SCIA 2003)*, Lecture Notes in Computer Science 2749, 363–370. https://doi.org/10.1007/3-540-45103-X_50
 
 **Object segmentation and tracking**
 
 6. <a id="ref-6"></a>Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). You only look once: Unified, real-time object detection. *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, 779–788. https://arxiv.org/abs/1506.02640
-7. <a id="ref-7"></a>Jocher, G., Qiu, J., & Chaurasia, A. *Ultralytics YOLO* (software, AGPL-3.0; YOLO26 models). https://github.com/ultralytics/ultralytics
-8. <a id="ref-8"></a>Shim, K., Ko, K., Yang, Y., & Kim, C. (2025). Focusing on tracks for online multi-object tracking (TrackTrack). *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*.
-9. <a id="ref-9"></a>Zhang, Y., Sun, P., Jiang, Y., Yu, D., Weng, F., Yuan, Z., Luo, P., Liu, W., & Wang, X. (2022). ByteTrack: Multi-object tracking by associating every detection box. *European Conference on Computer Vision (ECCV)*. https://arxiv.org/abs/2110.06864
+7. <a id="ref-7"></a>Jocher, G., Qiu, J., Liu, M., Lyu, S., Akyon, F. C., & Kalfaoglu, M. E. (2026). Ultralytics YOLO26: Unified real-time end-to-end vision models. https://arxiv.org/abs/2606.03748 — software: Jocher, G., Qiu, J., & Chaurasia, A. *Ultralytics YOLO* (AGPL-3.0). https://github.com/ultralytics/ultralytics
+8. <a id="ref-8"></a>Shim, K., Ko, K., Yang, Y., & Kim, C. (2025). Focusing on tracks for online multi-object tracking (TrackTrack). *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 11687–11696. https://doi.org/10.1109/CVPR52734.2025.01091
+9. <a id="ref-9"></a>Zhang, Y., Sun, P., Jiang, Y., Yu, D., Weng, F., Yuan, Z., Luo, P., Liu, W., & Wang, X. (2022). ByteTrack: Multi-object tracking by associating every detection box. *European Conference on Computer Vision (ECCV)*. https://doi.org/10.1007/978-3-031-20047-2_1
 10. <a id="ref-10"></a>Aharon, N., Orfaig, R., & Bobrovsky, B.-Z. (2022). BoT-SORT: Robust associations multi-pedestrian tracking. https://arxiv.org/abs/2206.14651
 11. <a id="ref-11"></a>Cao, J., Pang, J., Weng, X., Khirodkar, R., & Kitani, K. (2023). Observation-centric SORT: Rethinking SORT for robust multi-object tracking. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*. https://arxiv.org/abs/2203.14360
 
 **Related and outlook**
 
-12. <a id="ref-12"></a>Molin, J. L., Etienne-Cummings, R., & Niebur, E. (2015). How is motion integrated into a proto-object based visual saliency model? *49th Annual Conference on Information Sciences and Systems (CISS)*. — low-level feature maps of ScanDy's original inputs.
+12. <a id="ref-12"></a>Molin, J. L., Etienne-Cummings, R., & Niebur, E. (2015). How is motion integrated into a proto-object based visual saliency model? *49th Annual Conference on Information Sciences and Systems (CISS)*, 1–6. https://doi.org/10.1109/CISS.2015.7086902 — low-level feature maps of ScanDy's original inputs.
 13. <a id="ref-13"></a>Yang, C.-Y., Huang, H.-W., Chai, W., Jiang, Z., & Hwang, J.-N. (2024). SAMURAI: Adapting Segment Anything Model for zero-shot visual tracking with motion-aware memory. https://arxiv.org/abs/2411.11922
 
 **Software**

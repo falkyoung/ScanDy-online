@@ -44,7 +44,7 @@ Issues = "https://github.com/falkyoung/ScanDy-online/issues"
 "Original ScanDy" = "https://github.com/rederoth/ScanDy"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff"]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scandy_online"]

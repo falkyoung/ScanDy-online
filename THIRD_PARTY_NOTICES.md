@@ -43,6 +43,18 @@ Object segmentation and tracking use the `ultralytics` package and YOLO26 weight
 AGPL-3.0 (https://github.com/ultralytics/ultralytics). Weights are downloaded on first use and
 not redistributed with this package.
 
+## VidCom video "field03"
+
+The banner, the social preview image and the outputs of the example notebook show the video *field03*
+from the VidCom dataset (http://ilab.usc.edu/vagba/dataset/VidCom/):
+
+> Li, Z., Qin, S., & Itti, L. (2011). Visual attention guided bit allocation in video compression.
+> Image and Vision Computing, 29(1), 1-14. https://doi.org/10.1016/j.imavis.2010.07.001
+
+The videos and the data derived from them for ScanDy are available at https://osf.io/83xuc/overview,
+which describes VidCom as freely available and asks users to cite the paper above and Roth et al. (2023).
+Neither source states a license. The footage is not covered by the license of this repository.
+
 ## Other dependencies
 
 OpenVINO (Apache-2.0), OpenCV (Apache-2.0), NumPy and pandas (BSD-3-Clause), neurolib (MIT).
