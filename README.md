@@ -17,7 +17,7 @@ It runs in real time on a laptop CPU (no GPU): about 28 of 30 frames per second,
 
 ## Installation
 
-Python 3.10 is required (ScanDy pins `Pillow==9.0.0`, which has no wheels for newer Python versions). Tested on Linux.
+Python 3.10 is required (ScanDy pins `Pillow==9.0.0`, which has no wheels for newer Python versions). Tested on Linux. The installation needs about 7 GB of disk space, mostly for PyTorch with CUDA.
 
 ```bash
 python3.10 -m venv .venv && source .venv/bin/activate
@@ -90,7 +90,7 @@ finally:
 result = model.finish()                             # scanpath, saccade frames, foveation table
 ```
 
-A complete walkthrough is in [`examples/getting_started.ipynb`](https://github.com/falkyoung/ScanDy-online/blob/main/examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [[3](#ref-3)] (downloaded from the original source on first use), renders the three versions, and plots the scanpath and the latency per stage.
+A complete walkthrough is in [`examples/getting_started.ipynb`](https://github.com/falkyoung/ScanDy-online/blob/main/examples/getting_started.ipynb): it runs ScanDy-online on the VidCom video *field03* [[3](#ref-3)] (downloaded from [OSF](https://osf.io/83xuc/overview) on first use), renders the three versions, and plots the scanpath and the latency per stage.
 
 ## How it works
 
