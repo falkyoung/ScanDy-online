@@ -6,7 +6,7 @@
 
 [ScanDy](https://github.com/rederoth/ScanDy) [[1](#ref-1), [2](#ref-2)] is a mechanistic model of human gaze in dynamic scenes: it simulates where a person would look next in a video and produces scanpaths of foveations and saccades. ScanDy works offline, on object masks and feature maps precomputed for a whole video. ScanDy-online computes these inputs frame by frame (YOLO segmentation with tracking [[6](#ref-6), [7](#ref-7)], spectral-residual saliency [[4](#ref-4)] and optical flow [[5](#ref-5)]) and splits ScanDy's simulation loop into single steps, so the gaze follows a live camera. The model mathematics are ScanDy's and stay unchanged: with the same inputs and seed, the streaming model reproduces offline ScanDy bit for bit.
 
-It runs in real time on a laptop CPU (no GPU): about 28 of 30 frames per second, median latency below one frame.
+It runs in real time on a laptop CPU (no GPU): almost every frame of a 30 FPS video (29.7 FPS), with a median latency of about 36 ms.
 
 - [Installation](#installation)
 - [Quickstart](#quickstart)
@@ -142,7 +142,7 @@ Each module was measured on its own on the VidCom video *field03* (960×540, 30 
 | Parallel perception | YOLO and saliency at the same time in two threads | 22 → 25.5 FPS | exact in stream mode |
 | OpenVINO threads (`--ov-threads 6`) | leave two cores to saliency and ScanDy | more stable YOLO times, model step 12 → 8 ms in the pipeline | exact |
 | Saliency at 480 px | combine and smooth at half resolution, upscale once | saliency 18.6 → 13.7 ms | practically identical maps (r = 1.000) |
-| Prescale (`--prescale`) | downscale once right after decoding | 1080p input: 90 → 81 ms latency | maps from the smaller frame |
+| Prescale (`--prescale`) | downscale once right after decoding | 1080p input: 76 → 66 ms latency | maps from the smaller frame |
 | Multiprocessing + shared memory | perception in its own process | no gain over threading (OpenVINO and OpenCV release the GIL) | exact in stream mode |
 
 Tried and not adopted: INT8 quantization of YOLO (the default model already runs in BF16 on CPUs with `avx512_bf16`; INT8 saved ~2.5 ms but shifted the simulated gaze behavior); other trackers (BoT-SORT [[10](#ref-10)], ByteTrack [[9](#ref-9)] and OC-SORT [[11](#ref-11)] create 8–11 IDs on *field03* where TrackTrack [[8](#ref-8)] keeps the 3 real objects).
@@ -153,11 +153,11 @@ Tried and not adopted: INT8 quantization of YOLO (the default model already runs
 
 | Setup | YOLO + tracking | Processed frames | Latency median / p95 |
 |---|---|---|---|
-| Laptop CPU: AMD Ryzen 7 8845HS (OpenVINO, BF16) | 28 ms | 28.6 FPS | 49 / 82 ms |
+| Laptop CPU: AMD Ryzen 7 8845HS (OpenVINO, BF16) | 25 ms | 29.7 FPS | **36 / 67 ms** |
 | Server CPU: 2× AMD EPYC 7662 (OpenVINO, FP32, no AVX-512) | 45 ms | 20.8 FPS | 90 / 107 ms |
-| Server GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q (PyTorch, CUDA) | 22 ms | **30.1 FPS** (source: 30) | **45 / 63 ms** |
+| Server GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q (PyTorch, CUDA) | 22 ms | **30.1 FPS** (source: 30) | 45 / **63 ms** |
 
-With the GPU, every frame of a 30 FPS source is processed. The GPU itself stays at ~3 % utilization, YOLO26n is a very small network; the remaining time is spent on the CPU (tracker, YOLO pre-/post-processing, saliency, ScanDy). The server's many but slower cores are therefore slower than the laptop on CPU alone (ScanDy model step 11 ms vs. 5 ms). Simulated gaze behavior does not differ measurably between CPU and GPU (number, duration and amplitude of foveations over three seeds).
+With the GPU, every frame of a 30 FPS source is processed; the laptop CPU drops about 1 %. The GPU itself stays at ~3 % utilization, YOLO26n is a very small network; the remaining time is spent on the CPU (tracker, YOLO pre-/post-processing, saliency, ScanDy). The server's many but slower cores are therefore slower than the laptop on CPU alone (ScanDy model step 11 ms vs. 5 ms). Simulated gaze behavior does not differ measurably between CPU and GPU (number, duration and amplitude of foveations over three seeds).
 
 ## Limitations and outlook
 
@@ -191,7 +191,7 @@ Please cite the original ScanDy paper [[1](#ref-1)]; if you use ScanDy-online, p
   title   = {ScanDy-online: ScanDy's object-based scanpath model, live on a video stream},
   author  = {Young de Lacerda Tavares, Falk},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/falkyoung/ScanDy-online}
 }
 ```
